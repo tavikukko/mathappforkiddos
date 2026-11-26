@@ -142,3 +142,15 @@ describe('vastausmuodot', () => {
     expect(parseNumber('1/0')).toBeNull()
   })
 })
+
+describe('arvonta', () => {
+  it('ei toista viimeisimpiä tehtäviä peräkkäin', async () => {
+    const { arvoTehtava } = await import('../data/tehtavat')
+    for (const t of TASOT) {
+      const texts = Array.from({ length: 30 }, () => equationText(arvoTehtava(t)))
+      for (let i = 1; i < texts.length; i++) {
+        expect(texts.slice(Math.max(0, i - 10), i)).not.toContain(texts[i])
+      }
+    }
+  })
+})

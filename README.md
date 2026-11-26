@@ -22,7 +22,7 @@ npm run build    # tuotantoversio kansioon dist/
 
 Tehtävät ovat tiedostossa [`src/data/tehtavat.ts`](src/data/tehtavat.ts).
 Lisää valmis tehtävä tason `tehtavat`-listaan, esim. `yhtalo5(3, 4, 5, 2)` = 3x/4 + 5 = 2.
-Valmiiden tehtävien jälkeen jokainen taso arpoo loputtomasti uusia samanmuotoisia tehtäviä.
+Tehtävät arvotaan aina (valmiista listasta tai `uusi()`-generaattorilla), eikä 10 viimeisintä tehtävää toistu heti.
 
 ## Rakenne
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { TASOT } from '../data/tehtavat'
+import { TASOT, arvoTehtava } from '../data/tehtavat'
 import { EqView, Num } from '../components/MathView'
 import NumPad from '../components/NumPad'
 import { fracText, parseNumber } from '../math/frac'
@@ -47,7 +47,7 @@ function lowerFirst(s: string) {
 export default function Harjoittelu() {
   const [tasoIdx, setTasoIdx] = useState(0)
   const [nro, setNro] = useState(0)
-  const [start, setStart] = useState<Equation>(() => TASOT[0].tehtavat[0])
+  const [start, setStart] = useState<Equation>(() => arvoTehtava(TASOT[0]))
   const [history, setHistory] = useState<Step[]>([])
   const [opKind, setOpKind] = useState<ActionKind | null>(null)
   const [value, setValue] = useState('')
@@ -69,10 +69,9 @@ export default function Harjoittelu() {
   }, [history.length, showSolution, answerState])
 
   function load(t: number, n: number) {
-    const tt = TASOT[t]
     setTasoIdx(t)
     setNro(n)
-    setStart(n < tt.tehtavat.length ? tt.tehtavat[n] : tt.uusi())
+    setStart(arvoTehtava(TASOT[t]))
     setHistory([])
     setOpKind(null)
     setValue('')

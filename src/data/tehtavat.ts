@@ -1,5 +1,5 @@
 import { frac } from '../math/frac'
-import { type Equation, type Op, makeEq } from '../math/equation'
+import { type Equation, type Op, equationText, makeEq } from '../math/equation'
 
 /*
  * TEHTÄVÄT
@@ -8,8 +8,8 @@ import { type Equation, type Op, makeEq } from '../math/equation'
  *
  * 1) Lisää valmis tehtävä tason `tehtavat`-listaan apufunktioilla, esim.
  *      yhtalo5(3, 4, 5, 2)   →   3x/4 + 5 = 2
- *    Valmiit tehtävät näytetään ensin järjestyksessä, sen jälkeen
- *    `uusi()` arpoo loputtomasti samanmuotoisia tehtäviä.
+ *    Tehtävä arvotaan aina: välillä valmiista listasta, välillä
+ *    `uusi()`-funktiolla luotuna. Viimeisimpiä tehtäviä ei toisteta heti.
  *
  * 2) Lisää kokonaan uusi taso `TASOT`-listaan.
  *
@@ -135,3 +135,43 @@ export const TASOT: Taso[] = [
     },
   },
 ]
+
+// ---------- tehtävän arvonta ----------
+
+const MUISTI = 10 // näin monta viimeisintä tehtävää tasoa kohden vältetään
+const AVAIN = 'murtoyhtalot-viimeisimmat'
+
+let paivakirja: Record<string, string[]> | null = null
+
+function luePaivakirja(): Record<string, string[]> {
+  if (!paivakirja) {
+    try {
+      paivakirja = JSON.parse(localStorage.getItem(AVAIN) ?? '{}') ?? {}
+    } catch {
+      paivakirja = {}
+    }
+  }
+  return paivakirja!
+}
+
+/** Arpoo tasolle tehtävän, joka ei ole viimeisimpien joukossa. */
+export function arvoTehtava(taso: Taso): Equation {
+  const kirja = luePaivakirja()
+  const viimeisimmat = kirja[taso.id] ?? []
+  let valittu = taso.uusi()
+  for (let i = 0; i < 50; i++) {
+    const ehdokas =
+      taso.tehtavat.length > 0 && Math.random() < 0.3
+        ? taso.tehtavat[Math.floor(Math.random() * taso.tehtavat.length)]
+        : taso.uusi()
+    valittu = ehdokas
+    if (!viimeisimmat.includes(equationText(ehdokas))) break
+  }
+  kirja[taso.id] = [equationText(valittu), ...viimeisimmat].slice(0, MUISTI)
+  try {
+    localStorage.setItem(AVAIN, JSON.stringify(kirja))
+  } catch {
+    // ei tallennusta (esim. yksityinen selaus) – arvonta toimii silti
+  }
+  return valittu
+}
