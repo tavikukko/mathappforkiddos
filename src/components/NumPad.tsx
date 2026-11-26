@@ -56,6 +56,9 @@ export default function NumPad({
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Hiiriklikkaus ei siirrä kohdistusta napille, jotta Enter tekee aina askeleen.
+  const noFocus = (e: React.MouseEvent) => e.preventDefault()
+
   const shown = value.replace(/^-/, '−')
 
   return (
@@ -67,36 +70,36 @@ export default function NumPad({
       </div>
       <div className="keys">
         {['1', '2', '3'].map((d) => (
-          <button key={d} type="button" className="key" onClick={() => press(d)}>
+          <button key={d} onMouseDown={noFocus} type="button" className="key" onClick={() => press(d)}>
             {d}
           </button>
         ))}
-        <button type="button" className="key key-fn" onClick={() => press('back')} aria-label="Poista">
+        <button onMouseDown={noFocus} type="button" className="key key-fn" onClick={() => press('back')} aria-label="Poista">
           ⌫
         </button>
         {['4', '5', '6'].map((d) => (
-          <button key={d} type="button" className="key" onClick={() => press(d)}>
+          <button key={d} onMouseDown={noFocus} type="button" className="key" onClick={() => press(d)}>
             {d}
           </button>
         ))}
-        <button type="button" className="key key-fn" onClick={() => press('/')} aria-label="Murtoviiva">
+        <button onMouseDown={noFocus} type="button" className="key key-fn" onClick={() => press('/')} aria-label="Murtoviiva">
           /
         </button>
         {['7', '8', '9'].map((d) => (
-          <button key={d} type="button" className="key" onClick={() => press(d)}>
+          <button key={d} onMouseDown={noFocus} type="button" className="key" onClick={() => press(d)}>
             {d}
           </button>
         ))}
-        <button type="button" className="key key-fn" onClick={() => press(',')} aria-label="Pilkku">
+        <button onMouseDown={noFocus} type="button" className="key key-fn" onClick={() => press(',')} aria-label="Pilkku">
           ,
         </button>
-        <button type="button" className="key key-fn" onClick={() => press('sign')} aria-label="Vaihda etumerkki">
+        <button onMouseDown={noFocus} type="button" className="key key-fn" onClick={() => press('sign')} aria-label="Vaihda etumerkki">
           ±
         </button>
-        <button type="button" className="key" onClick={() => press('0')}>
+        <button onMouseDown={noFocus} type="button" className="key" onClick={() => press('0')}>
           0
         </button>
-        <button type="button" className="key key-ok" onClick={() => press('ok')}>
+        <button onMouseDown={noFocus} type="button" className="key key-ok" onClick={() => press('ok')}>
           {submitLabel}
         </button>
       </div>

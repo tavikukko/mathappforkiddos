@@ -110,7 +110,9 @@ export default function Harjoittelu() {
 
   const h = solved ? null : hint(current)
   const solution = showSolution && !solved ? solve(current) : []
-  const rightNote = lastStep?.notes.find((n) => n.startsWith('Oikea puoli'))
+  // Viimeinen vaihe: oppilas laskee itse oikean puolen, esim. 42 : 3.
+  const prevRhs = history.length > 1 ? history[history.length - 2].eq.rhs : start.rhs
+  const pending = solved && !finished && lastStep ? `${fracText(prevRhs)} ${opSymbol(lastStep.action)}` : ''
 
   return (
     <div className="page practice">
@@ -139,8 +141,24 @@ export default function Harjoittelu() {
           return (
             <li key={i} className={isLast ? 'hist-item hist-current' : 'hist-item'}>
               <div className="step-label">{stepLabel(s.action)}</div>
-              <EqView eq={s.eq} size={isLast ? 'big' : 'small'} hideRhs={isSolved(s.eq) && !finished} />
-              {isLast && (
+              {isLast && pending ? (
+                <div className="eq eq-big">
+                  <i className="x">x</i>
+                  <span className="op eqsign">=</span>
+                  <Num f={prevRhs} />
+                  <span className="op">{OPS.find((o) => o.kind === s.action.kind)!.sym}</span>
+                  {s.action.value.n < 0 ? (
+                    <>
+                      (<Num f={s.action.value} />)
+                    </>
+                  ) : (
+                    <Num f={s.action.value} />
+                  )}
+                </div>
+              ) : (
+                <EqView eq={s.eq} size={isLast ? 'big' : 'small'} />
+              )}
+              {isLast && !pending && (
                 <ul className="notes">
                   {s.notes.map((n, j) => (
                     <li key={j}>{n}</li>
@@ -177,6 +195,7 @@ export default function Harjoittelu() {
                 key={o.kind}
                 className={`btn btn-op ${opKind === o.kind ? 'btn-op-on' : ''}`}
                 aria-pressed={opKind === o.kind}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setOpKind(o.kind)
                   setError(null)
@@ -249,7 +268,7 @@ export default function Harjoittelu() {
 
       {solved && !finished && (
         <section className="controls">
-          <p className="ask">x on yksin. Laske oikea puoli ja kirjoita vastaus.</p>
+          <p className="ask">x on nyt yksin. Laske {pending}.</p>
           <NumPad
             value={answer}
             onChange={(v) => {
@@ -264,7 +283,7 @@ export default function Harjoittelu() {
           {answerState === 'invalid' && <p className="error">Kirjoita luku, esimerkiksi 8, −1/2 tai −0,5.</p>}
           {answerState === 'wrong' && (
             <p className="error">
-              Ei aivan. Tarkista lasku: {rightNote?.replace('Oikea puoli: ', '')}
+              Ei aivan. Laske uudelleen: {pending}
             </p>
           )}
           <div className="row row-end">
