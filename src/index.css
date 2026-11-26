@@ -419,33 +419,6 @@ input:focus-visible {
 .row-end {
   justify-content: flex-end;
 }
-.numinput {
-  display: flex;
-  gap: 6px;
-  flex: 1 1 200px;
-  min-width: 0;
-}
-.numinput input {
-  flex: 1;
-  min-width: 0;
-  font-size: 1.4rem;
-  min-height: 52px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 1.5px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-}
-.btn-key {
-  min-width: 48px;
-  font-size: 1.25rem;
-  padding: 6px;
-}
-.answer-x {
-  font-family: 'Cambria Math', Cambria, Georgia, serif;
-  font-style: italic;
-  font-size: 1.8rem;
-}
 .error {
   color: var(--err);
   background: var(--err-soft);
@@ -486,4 +459,83 @@ input:focus-visible {
 }
 .neg {
   padding-right: 0.04em;
+}
+
+/* ---------- oma numeronäppäimistö ---------- */
+.numpad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  font-family: 'Cambria Math', Cambria, Georgia, 'Times New Roman', serif;
+  font-size: 1.7rem;
+}
+.display-prefix {
+  color: var(--primary);
+  font-style: italic;
+}
+.display-empty {
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 1.1rem;
+}
+.caret {
+  width: 2px;
+  height: 1.1em;
+  background: var(--primary);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.key {
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 600;
+  min-height: 50px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:active {
+  background: var(--primary-soft);
+}
+.key-fn {
+  background: var(--bg);
+  color: var(--primary);
+}
+.key-ok {
+  grid-column: span 2;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-size: 1.1rem;
+}
+.key-ok:active {
+  background: var(--primary);
+  opacity: 0.85;
+}
+.key:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }

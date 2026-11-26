@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TASOT } from '../data/tehtavat'
 import { EqView, Num } from '../components/MathView'
+import NumPad from '../components/NumPad'
 import { fracText, parseNumber } from '../math/frac'
 import {
   type Action,
@@ -31,42 +32,6 @@ const OPS: { kind: ActionKind; sym: string; label: string }[] = [
   { kind: 'jaa', sym: ':', label: 'Jaa' },
 ]
 
-function NumberInput({
-  value,
-  onChange,
-  onEnter,
-  label,
-  inputRef,
-}: {
-  value: string
-  onChange: (v: string) => void
-  onEnter: () => void
-  label: string
-  inputRef?: React.RefObject<HTMLInputElement | null>
-}) {
-  const toggleSign = () => onChange(value.trim().startsWith('-') ? value.trim().slice(1) : '-' + value.trim())
-  return (
-    <div className="numinput">
-      <input
-        ref={inputRef}
-        aria-label={label}
-        inputMode="decimal"
-        autoComplete="off"
-        placeholder="luku"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && onEnter()}
-      />
-      <button type="button" className="btn btn-key" onClick={toggleSign} aria-label="Vaihda etumerkki">
-        ±
-      </button>
-      <button type="button" className="btn btn-key" onClick={() => onChange(value + '/')} aria-label="Murtoviiva">
-        /
-      </button>
-    </div>
-  )
-}
-
 function stepLabel(a: Action) {
   return a.kind === 'lisaa'
     ? `${opSymbol(a)} molemmille puolille`
@@ -91,7 +56,6 @@ export default function Harjoittelu() {
   const [showSolution, setShowSolution] = useState(false)
   const [answer, setAnswer] = useState('')
   const [answerState, setAnswerState] = useState<AnswerCheck | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const taso = TASOT[tasoIdx]
@@ -217,7 +181,6 @@ export default function Harjoittelu() {
                 onClick={() => {
                   setOpKind(o.kind)
                   setError(null)
-                  inputRef.current?.focus()
                 }}
               >
                 <span className="opsym">{o.sym}</span>
@@ -225,12 +188,17 @@ export default function Harjoittelu() {
               </button>
             ))}
           </div>
-          <div className="row">
-            <NumberInput value={value} onChange={setValue} onEnter={doStep} label="Luku" inputRef={inputRef} />
-            <button className="btn btn-primary" onClick={doStep}>
-              Tee
-            </button>
-          </div>
+          <NumPad
+            value={value}
+            onChange={(v) => {
+              setValue(v)
+              setError(null)
+            }}
+            onSubmit={doStep}
+            submitLabel="Tee"
+            prefix={opKind ? OPS.find((o) => o.kind === opKind)!.sym : undefined}
+            label="Luku"
+          />
           {error && <p className="error">{error}</p>}
 
           {hintLevel > 0 && h && (
@@ -283,13 +251,17 @@ export default function Harjoittelu() {
       {solved && !finished && (
         <section className="controls">
           <p className="ask">x on yksin. Laske oikea puoli ja kirjoita vastaus.</p>
-          <div className="row">
-            <span className="answer-x">x =</span>
-            <NumberInput value={answer} onChange={setAnswer} onEnter={check} label="Vastaus" />
-            <button className="btn btn-primary" onClick={check}>
-              Tarkista
-            </button>
-          </div>
+          <NumPad
+            value={answer}
+            onChange={(v) => {
+              setAnswer(v)
+              setAnswerState(null)
+            }}
+            onSubmit={check}
+            submitLabel="Tarkista"
+            prefix="x ="
+            label="Vastaus"
+          />
           {answerState === 'invalid' && <p className="error">Kirjoita luku, esimerkiksi 8, −1/2 tai −0,5.</p>}
           {answerState === 'wrong' && (
             <p className="error">
